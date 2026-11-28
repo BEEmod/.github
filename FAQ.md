@@ -14,7 +14,7 @@ The executable is located in the root of the extracted folder. If it's not there
 
 ### Why is my antivirus flagging BEE2.4 as malware?
 
-This is a known issue, and happens largely because BEEmod is an "unsigned" application. Signing an app is a [complex and potentially expensive process](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) which is not currently feasible for us to pursue, so every new version of BEEmod will generally be blocked by default until it's been proven safe by enough people downloading it. The situation is further worsened for BEE due to the fact that many *real* viruses are also written in Python (resulting in similar binaries), and that a number of BEE's behaviors (such as copying files into Portal 2's install folder) can potentially appear malware-like at a glance.
+This is a known issue, and happens largely because BEEmod is an "unsigned" application. Signing an app is a [complex and potentially expensive process](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) which is not currently feasible for us to pursue, so every new version of BEEmod will generally show warnings or be quarantined by default until it's been proven safe by enough people downloading it. The situation is further worsened for BEE due to the fact that many *real* viruses are also written in Python (resulting in similar binaries), and that a number of BEE's behaviors (such as copying files into Portal 2's install folder) can potentially appear malware-like at a glance.
 
 BEE2.4 is used by many Portal 2 mappers and we can assure you that it does not contain any malicious code. If you don't want to take our word for it, you can [audit the code yourself](https://github.com/BEEmod/BEE2.4/tree/master/src) and build it from source.
 
@@ -24,17 +24,23 @@ To fully uninstall BEE2.4, choose *File > Uninstall from Selected Game* within t
 
 The BEE2 application itself can be uninstalled by simply deleting the folder it is installed to, though it is recommended to perform the above steps first.
 
-### I exported my BEE2.4 map to Hammer and it won't compile/music won't play/<some other issue\>.
+### How do I export BEE2 maps to Hammer / why won't my exported BEE2 map work?
 
-`puzzlemaker_export` does not work with BEEmod, as the custom compiler isn't able to modify the map and make it actually functional. Before reading on however, keep in mind that exporting Puzzlemaker maps to Hammer is usually not the best idea. If you want to make extensive modifications to a map, or are just starting out learning Hammer, it's generally easier to build a map from scratch, as Puzzlemaker maps (and especially BEEmod maps) are generated in a complex way making them difficult to edit by hand. You should only consider exporting a map if you really know what you're doing.
+Due to the BEE2's reliance on compiler hooks for many of its features, the `puzzlemaker_export` command won't produce a functional VMF file, since the compilers never get a chance to run. As a workaround, you'll need to intercept the map during the Puzzlemaker compiling process.
 
-If this hasn't deterred you, first go into the BEE2 app and set Spawn Point to Elevator and disable Restart When Reaching Exit. Compile your map in Puzzlemaker, then open `maps/styled/preview.vmf` in Hammer and resave it to a different location so it doesn't get overwritten. Additionally, check your Build Programs settings to make sure that you're using the BEE2 version of VRAD (simply called `vrad.exe`), as this is needed for some features such as music to work.
+In the BEE2 app, set *Spawn Point* to *Elevator* and disable *Restart When Reaching Exit*. Export and compile your map in the Puzzlemaker, then open `sdk_content/maps/styled/preview.vmf` in Hammer and resave it to a different location so it doesn't get overwritten. Additionally, check your Build Programs settings to make sure that you're using the BEE2 version of VRAD (this is the non-`original` copy), as it's needed for some features such as music to work.
 
-### Do people playing my BEEmod maps need to install BEEmod themselves? / Why do people playing my maps see missing textures/models/sounds/etc?
+> [!important]
+> The `styled/` part of the path is important! There will also be a `preview.vmf` file in the root `maps/` folder, which is the raw version exported from the Puzzlemaker (i.e. the same thing `puzzlemaker_export` produces), so it will not work.
+
+> [!tip]
+> The map export feature is best used only for small adjustments to levels, rather than major functional or visual changes. While BEE2 produces somewhat cleaner geometry than stock Puzzlemaker, it also makes use of a lot of odd tricks to make items modular or keep entity counts down, which can make the logic confusing to follow. You'll likely find it easier to just rebuild the map from scratch if you're intending to make large sweeping changes.
+
+### Do people playing my BEEmod maps need to install BEEmod themselves / why do people playing my maps see missing textures/models/sounds/etc?
 
 BEE2.4 includes an auto-packing system that is designed to automatically bundle custom content into the map, so that players do not need to install it themselves.
 
-If you're making maps on Linux, some files will not currently be detected by the autopacker due to case sensitivity problems, so you will need to pack these into your maps manually or direct players to download BEEmod themselves. This will be fixed in a future update.
+If you're making maps on Linux, some files will not currently be detected by the autopacker due to case sensitivity problems, so you will need to pack these into your maps manually or direct players to download BEE2.4 themselves. This will be fixed in a future update.
 
 On Windows, all custom content should correctly be packed into maps automatically. If players are seeing missing assets in your maps, this is a bug; please report it on the issue tracker.
 
@@ -46,17 +52,15 @@ This is a known issue which seems to be related to audio caching, as the audio f
 
 ### Does BEE2.4 run on Linux?
 
-Technically yes, but support is a work in progress so we don't currently list it alongside the regular downloads. Additionally, the Puzzlemaker itself is currently [entirely broken](https://github.com/ValveSoftware/portal2/issues/403) on Linux without a [workaround](https://github.com/ValveSoftware/portal2/issues/403#issuecomment-2868773822) (blame Valve for this).
+Yes, but support is a work in progress so we don't currently list it alongside the regular downloads. Additionally, the Puzzlemaker itself is currently [entirely broken](https://github.com/ValveSoftware/portal2/issues/403) on Linux without a [workaround](https://github.com/ValveSoftware/portal2/issues/403#issuecomment-2868773822) (blame Valve for this).
 
-After applying the workaround, if you want to give BEEmod a try, you can download the latest Linux [CI artifact builds](https://github.com/BEEmod/BEE2.4/actions/workflows/build.yml). Note that there are currently a number of UI bugs, and certain files will not be packed into maps correctly due to case sensitivity problems, but it should generally be possible to export to Portal 2 and compile maps.
+If you want to give it a try, see the [BEE2.4 on Linux](https://github.com/BEEmod/BEE2-items/wiki/BEE2.4-on-Linux) wiki article. Note that there are currently a number of UI bugs, and certain files will not be packed into maps correctly due to case sensitivity problems, but it should generally be possible to export to Portal 2 and compile maps.
 
 **Running the Windows version of BEE2.4 in Wine does not currently work**; this is out of our control and caused by a Wine bug breaking one of the libraries we use. This means that by extension you cannot use BEE2.4 with the Proton version of Portal 2. You will need to make sure the game is using the native "Steam Linux Runtime" version, which can be configured through the properties menu in Steam.
 
 ### Does BEE2.4 run on macOS?
 
-It used to, but we dropped support after the release of macOS Catalina in 2019, which made Portal 2 unable to run natively on the platform anymore. The last version of BEE2.4 to officially support macOS is [v4.36.1](https://github.com/BEEmod/BEE2.4/releases/tag/2.4.36.1_), though some newer versions might potentially have enough macOS-specifc code left over to build them from source.
-
-Running the Windows version of BEE2.4 through compatibility software will likely also not work due to many of these programs being based on Wine (which BEE does not work with as stated above). You're welcome to give them a try though.
+It used to, but we dropped support after the release of macOS Catalina in 2019, which made Portal 2 unable to run natively on the platform anymore. You might still be able to get it working with Windows compatibility software or by building from source, but this is not guaranteed. See the [BEE2.4 on macOS](https://github.com/BEEmod/BEE2-items/wiki/BEE2.4-on-macOS) wiki article for more information.
 
 ### Does BEE2.4 run on older Windows versions?
 
@@ -77,7 +81,7 @@ Valve does not give out the Puzzlemaker source code to licensed mod developers, 
 
 ### Is BEE2.4 compatible with pirated/cracked versions of Portal 2?
 
-We do not support cracked versions of Portal 2. While BEE2.4 may still work, we will not help you if you run into any problems. We highly recommend that you buy the game legally, which will also allow you to publish your maps to the Steam Workshop. Portal 2 only costs $10 USD by default, and is [frequently on sale](https://steamdb.info/app/620/) for even less than this.
+We do not support cracked versions of Portal 2. While BEE2.4 may still work, we will not help you if you run into any problems. We highly recommend that you buy the game legally, which will also allow you to publish your maps to the Steam Workshop. Portal 2 only costs $10 USD by default, and is [frequently on sale](https://steamdb.info/app/620/#prices) for even less than this.
 
 ### Is BEE2.4 compatible with the console versions of Portal 2?
 
@@ -113,3 +117,13 @@ For context, earlier versions of BEE2.4 included an unfinished Behind the Scenes
 The style was made in the early days of the BEE2, before we had really figured out our scope. We made the decision to remove BTS because it's fundamentally incompatible with the way normal test chambers (and by extension Puzzlemaker maps) are built. Test chambers are made up of modular, reusable test elements; BTS on the other hand has much more specialized machines, such as the turret production line from the campaign. In many ways, BTS maps are more similar to Half-Life's environmental puzzles than Portal's test chambers.
 
 Building a BTS map following the structure of a test chamber results in something which doesn't feel like a BTS map, just a test chamber with a skin on top of it - which is really all BEEmod styles are. That works fine when the skin is also a test chamber (or an equivalent), but if it's not, then the fact that it's just a skin becomes extremely obvious.
+
+### Why have some old version downloads been suffixed with "_old"?
+
+This has been done in order to *intentionally break* direct download links to old versions which exist in certain Steam guides or other community material. Please do not directly link to BEE2 file downloads from other websites, as this prevents people from seeing if there is a new version available and leads to false bug reports from people who think they are up to date.
+
+Instead, you should link to the following URLs, which will automatically redirect to the current latest version:
+- https://github.com/BEEmod/BEE2.4/releases/latest (App)
+- https://github.com/BEEmod/BEE2-items/releases/latest (Items)
+
+If you really want to direct people to a specific old version, please link to the corresponding *release page* (`/releases/tag/2.4.XX`) rather than directly to the file downloads. We would also prefer if you explicitly indicate to viewers that you're linking to an old and unsupported version.
